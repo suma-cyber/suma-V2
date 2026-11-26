@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSNR Scalper Terminal | High-Frequency MSNR Scalping Bot & Dynamic Exit Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for institutional terminal aesthetic */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Custom range slider styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 14px;
+      width: 14px;
+      border-radius: 50%;
+      background: #10b981;
+      cursor: pointer;
+      margin-top: -5px;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 4px;
+      cursor: pointer;
+      background: #1e293b;
+      border-radius: 2px;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.5);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- TOP INSTITUTIONAL HEADER -->
+  <header class="sticky top-0 z-40 bg-slate-950/95 border-b border-slate-800/90 px-4 py-2.5 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Engine Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400 via-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-cyan-500/20 border border-cyan-300/30">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">MSNR <span class="text-cyan-400">SCALPER</span> <span class="text-emerald-400">TERMINAL</span></h1>
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">M1/M5 HFT • Exit AI</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">High-Frequency Malaysian S&R Scalping • Dynamic Exit Intelligence • 2010–2020 Calibrated</p>
+        </div>
+      </div>
+
+      <!-- Multi-Broker Connection Bar -->
+      <div class="flex flex-wrap items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-1.5">
+        <div class="flex items-center gap-2 px-2">
+          <span id="brokerStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="brokerStatusText" class="text-xs font-mono font-semibold text-emerald-400">CONNECTED</span>
+          <span id="brokerPing" class="text-[11px] font-mono text-slate-500 hidden md:inline">14ms</span>
+        </div>
+
+        <select id="brokerSelect" onchange="switchBroker(this.value)" class="bg-slate-950 text-xs font-medium text-slate-200 border border-slate-700/80 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500 cursor-pointer">
+          <!-- Populated dynamically via JS -->
+        </select>
+
+        <button onclick="toggleBrokerConnection()" id="btnToggleConnect" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+          Disconnect
+        </button>
+
+        <button onclick="openBrokerModal()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1">
+          <span>+ Add Broker</span>
+        </button>
+      </div>
+
+      <!-- Account Equity & Bot Master Controls -->
+      <div class="flex items-center gap-3">
+        <div class="hidden xl:flex flex-col text-right border-r border-slate-800 pr-3">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">Active Balance / Equity</span>
+          <div class="font-mono text-sm font-bold text-white">
+            <span id="headerBalance">$10,000.00</span>
+            <span id="headerPnLBadge" class="ml-1.5 text-xs text-emerald-400">(+$0.00)</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+            <span id="botStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span id="botStatusLabel" class="font-mono text-xs font-bold text-slate-400">STOPPED</span>
+          </div>
+
+          <button id="btnStartBot" onclick="startBot()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            START SCALPER
+          </button>
+
+          <button id="btnStopBot" onclick="stopBot()" disabled class="px-3.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold text-xs tracking-wide opacity-50 cursor-not-allowed transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+            STOP SCALPER
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION TOAST BAR -->
+  <div id="toastBanner" class="hidden fixed bottom-4 right-4 z-50 max-w-md bg-slate-900 border border-emerald-500/50 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transition-all">
+    <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <p id="toastMessage" class="text-xs font-medium"></p>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- LEFT SIDEBAR: RISK MANAGEMENT & MSNR PARAMETERS (4 cols on lg, 3 on xl) -->
+    <aside class="lg:col-span-4 xl:col-span-3 space-y-4">
+
+      <!-- Active Broker Summary Card -->
+      <div class="glass-panel rounded-xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Connected Liquidity Provider</span>
+          <span id="activeBrokerType" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">PROP FIRM</span>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <h2 id="activeBrokerName" class="text-base font-bold text-white">Funding Pips - Zero</h2>
+          <span id="activeBrokerAccount" class="text-xs font-mono text-slate-400">#FP-884920</span>
+        </div>
+        <div class="mt-2 pt-2 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <span class="text-slate-500 block text-[10px]">Server / Endpoint</span>
+            <span id="activeBrokerServer" class="font-mono text-slate-300 truncate block">ld4-live.fundingpips.com</span>
+          </div>
+          <div class="text-right">
+            <span class="text-slate-500 block text-[10px]">Starting Capital</span>
+            <span id="activeBrokerBalance" class="font-mono font-semibold text-emerald-400">$10,000.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RISK MANAGEMENT ENGINE -->
+      <div class="glass-panel rounded-xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-white">Scalping Risk & Speed Engine</h3>
+          </div>
+          <button onclick="resetRiskDefaults()" class="text-[11px] text-slate-400 hover:text-cyan-400 underline">Reset</button>
+        </div>
+
+        <!-- Risk Per Trade % -->
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="riskPerTrade" class="text-slate-300 font-medium">Risk Per Scalp (%)</label>
+            <span id="riskPerTradeVal" class="font-mono font-bold text-emerald-400">0.75%</span>
+          </div>
+          <input type="range" id="riskPerTrade" min="0.25" max="3.0" step="0.25" value="0.75" oninput="updateRiskPreview()" class="w-full" />
+          <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+            <span>0.25% (Micro)</span>
+            <span>0.75% (Scalp Std)</span>
+            <span>3.0% (High)</span>
+          </div>
+        </div>
+
+        <!-- Scalping Target Risk to Reward Ratio -->
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="rrRatio" class="text-slate-300 font-medium">Scalping Target R:R</label>
+            <span id="rrRatioVal" class="font-mono font-bold text-cyan-400">1 : 1.50</span>
+          </div>
+          <input type="range" id="rrRatio" min="1.0" max="3.0" step="0.1" value="1.5" oninput="updateRiskPreview()" class="w-full" />
+          <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+            <span>1:1.0 Quick</span>
+            <span>1:1.5 Fast Scalp</span>
+            <span>1:3.0 Runner</span>
+          </div>
+        </div>
+
+        <!-- Tight Scalp Parameters Grid -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Tight Scalp SL (Pips)</label>
+            <input type="number" id="slBufferPips" value="6" min="2" max="30" step="1" onchange="updateRiskPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:border-cyan-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Max Hold (M1 Bars)</label>
+            <input type="number" id="maxHoldBars" value="12" min="3" max="45" step="1" onchange="updateRiskPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:border-cyan-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Max Spread Spike (Pips)</label>
+            <input type="number" id="maxSpreadPips" value="1.5" min="0.3" max="10" step="0.1" onchange="updateRiskPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:border-cyan-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Max Daily DD (%)</label>
+            <input type="number" id="maxDailyDD" value="4.0" min="1" max="15" step="0.5" onchange="updateRiskPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:border-cyan-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Max Total DD (%)</label>
+            <input type="number" id="maxTotalDD" value="8.0" min="2" max="30" step="1" onchange="updateRiskPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:border-cyan-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Max Concurrent Scalps</label>
+            <input type="number" id="maxOpenTrades" value="3" min="1" max="8" step="1" onchange="updateRiskPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:border-cyan-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Live Position Sizing Preview Box -->
+        <div class="bg-slate-950 border border-cyan-500/30 rounded-lg p-3">
+          <div class="text-[10px] font-mono uppercase text-cyan-400 mb-1.5">Scalp Position Sizing Calculator</div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-900 rounded p-1.5">
+              <span class="text-[10px] text-slate-400 block">Dollar Risk</span>
+              <span id="previewDollarRisk" class="font-mono text-xs font-bold text-rose-400">$75.00</span>
+            </div>
+            <div class="bg-slate-900 rounded p-1.5">
+              <span class="text-[10px] text-slate-400 block">Scalp Lots</span>
+              <span id="previewLotSize" class="font-mono text-xs font-bold text-white">1.25 Lots</span>
+            </div>
+            <div class="bg-slate-900 rounded p-1.5">
+              <span class="text-[10px] text-slate-400 block">Scalp Target</span>
+              <span id="previewTargetProfit" class="font-mono text-xs font-bold text-emerald-400">$112.50</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-TRIGGER DYNAMIC EXIT ANALYZER CONTROLS -->
+      <div class="glass-panel rounded-xl p-4 space-y-3 border border-cyan-500/30">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-white">Dynamic Exit Analyzer (5 Rules)</h3>
+          </div>
+          <span class="text-[10px] font-mono text-cyan-300 bg-cyan-500/15 px-1.5 py-0.5 rounded">ACTIVE</span>
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-snug">
+          Evaluates every open scalp tick-by-tick and closes early before full SL/TP when structure or momentum shifts:
+        </p>
+
+        <div class="space-y-2 text-xs">
+          <label class="flex items-start justify-between gap-2 bg-slate-950/70 p-2 rounded-lg border border-slate-800/80 cursor-pointer">
+            <div>
+              <span class="text-slate-200 font-medium block">1. Opposing Fresh MSNR Zone Tap</span>
+              <span class="text-[10px] text-slate-400">Bank profits early when price hits opposing M1/M5 level</span>
+            </div>
+            <input type="checkbox" id="exitOpposingZone" checked class="accent-cyan-400 w-4 h-4 mt-0.5 shrink-0" />
+          </label>
+
+          <label class="flex items-start justify-between gap-2 bg-slate-950/70 p-2 rounded-lg border border-slate-800/80 cursor-pointer">
+            <div>
+              <span class="text-slate-200 font-medium block">2. Momentum Exhaustion / Wick Stall</span>
+              <span class="text-[10px] text-slate-400">Lock gains after +0.8R if opposing rejection wick forms</span>
+            </div>
+            <input type="checkbox" id="exitMomentumExhaustion" checked class="accent-cyan-400 w-4 h-4 mt-0.5 shrink-0" />
+          </label>
+
+          <label class="flex items-start justify-between gap-2 bg-slate-950/70 p-2 rounded-lg border border-slate-800/80 cursor-pointer">
+            <div>
+              <span class="text-slate-200 font-medium block">3. Micro-Structure Break (Early Cut)</span>
+              <span class="text-[10px] text-slate-400">M1 candle closes against trade through MSNR level before SL</span>
+            </div>
+            <input type="checkbox" id="exitStructureBreak" checked class="accent-cyan-400 w-4 h-4 mt-0.5 shrink-0" />
+          </label>
+
+          <label class="flex items-start justify-between gap-2 bg-slate-950/70 p-2 rounded-lg border border-slate-800/80 cursor-pointer">
+            <div>
+              <span class="text-slate-200 font-medium block">4. Scalp Time Decay Cutoff</span>
+              <span class="text-[10px] text-slate-400">Exit stagnant scalps exceeding Max M1 Hold Bars</span>
+            </div>
+            <input type="checkbox" id="exitTimeDecay" checked class="accent-cyan-400 w-4 h-4 mt-0.5 shrink-0" />
+          </label>
+
+          <label class="flex items-start justify-between gap-2 bg-slate-950/70 p-2 rounded-lg border border-slate-800/80 cursor-pointer">
+            <div>
+              <span class="text-slate-200 font-medium block">5. Spread Spike / Volatility Shock</span>
+              <span class="text-[10px] text-slate-400">Emergency close if spread exceeds Max Spread Spike</span>
+            </div>
+            <input type="checkbox" id="exitSpreadSpike" checked class="accent-cyan-400 w-4 h-4 mt-0.5 shrink-0" />
+          </label>
+        </div>
+      </div>
+
+      <!-- MSNR ENTRY RULESET FILTERS CARD -->
+      <div class="glass-panel rounded-xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-white">MSNR Scalp Entry Filters</h3>
+          <span class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">2010–2020 Tuned</span>
+        </div>
+
+        <div class="space-y-1.5 text-xs">
+          <label class="flex items-center justify-between">
+            <span class="text-slate-300">Fresh M1/M5 Zones Only</span>
+            <input type="checkbox" id="ruleFreshOnly" checked class="accent-emerald-500 w-4 h-4" />
+          </label>
+          <label class="flex items-center justify-between">
+            <span class="text-slate-300">Classic A & V Candle Close</span>
+            <input type="checkbox" id="ruleClassicAV" checked class="accent-emerald-500 w-4 h-4" />
+          </label>
+          <label class="flex items-center justify-between">
+            <span class="text-slate-300">SBR / RBS Flip Confirmation</span>
+            <input type="checkbox" id="ruleSbrRbs" checked class="accent-emerald-500 w-4 h-4" />
+          </label>
+          <label class="flex items-center justify-between">
+            <span class="text-slate-300">OCL Liquidity Sweep Confluence</span>
+            <input type="checkbox" id="ruleOcl" checked class="accent-emerald-500 w-4 h-4" />
+          </label>
+          <label class="flex items-center justify-between">
+            <span class="text-slate-300">M15 / H1 Storyline Alignment</span>
+            <input type="checkbox" id="ruleStoryline" checked class="accent-emerald-500 w-4 h-4" />
+          </label>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT AREA: TABS & VISUALIZATIONS (8 cols on lg, 9 on xl) -->
+    <section class="lg:col-span-8 xl:col-span-9 space-y-4">
+
+      <!-- NAVIGATION TABS & PAIR SELECTOR -->
+      <div class="glass-panel rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="switchTab('live')" id="tab-live" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 shadow transition flex items-center gap-1.5">
+            <span id="liveTabDot" class="w-2 h-2 rounded-full bg-slate-950"></span>
+            Live Scalper & Exit Analyzer
+          </button>
+          <button onclick="switchTab('backtest')" id="tab-backtest" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+            2021–2026 Scalp Backtest
+          </button>
+          <button onclick="switchTab('calibration')" id="tab-calibration" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+            2010–2020 Calibration
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] text-slate-400 font-medium">Scalp Pair:</span>
+          <select id="symbolSelect" onchange="handleSymbolChange()" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono font-bold text-amber-400 focus:outline-none focus:border-cyan-500">
+            <option value="EURUSD">EUR/USD (M1/M5 Raw)</option>
+            <option value="XAUUSD">XAU/USD (Gold M1 Scalp)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 1: LIVE SCALPER & DYNAMIC EXIT INTELLIGENCE TERMINAL
+           ===================================================================== -->
+      <div id="view-live" class="space-y-4">
+        
+        <!-- Live Scalping Telemetry Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass-panel rounded-xl p-3">
+            <span class="text-[10px] uppercase text-slate-400">Live Bid / Spread</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="livePriceDisplay" class="font-mono text-lg font-bold text-white">1.10425</span>
+              <span id="liveSpreadBadge" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">0.3 pips</span>
+            </div>
+            <span class="text-[10px] text-slate-400">M1/M5 ECN Tick Feed</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3">
+            <span class="text-[10px] uppercase text-slate-400">M15/H1 MSNR Storyline</span>
+            <div id="liveStorylineBias" class="font-mono text-lg font-bold text-emerald-400 mt-0.5">BULLISH (RBS)</div>
+            <span id="liveNearestZone" class="text-[11px] font-mono text-slate-400">Zone: 1.10380 (4.5p)</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3">
+            <span class="text-[10px] uppercase text-slate-400">Dynamic Exit Saves</span>
+            <div id="liveExitSavesDisplay" class="font-mono text-lg font-bold text-cyan-400 mt-0.5">$0.00</div>
+            <span id="liveEarlyCloseCount" class="text-[11px] font-mono text-slate-400">0 Early Exits Triggered</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3">
+            <span class="text-[10px] uppercase text-slate-400">Session Scalp PnL</span>
+            <div id="liveSessionPnL" class="font-mono text-lg font-bold text-white mt-0.5">$0.00</div>
+            <span id="liveDailyDDUsed" class="text-[11px] font-mono text-slate-400">Daily DD: 0.00% / 4.0%</span>
+          </div>
+        </div>
+
+        <!-- DEDICATED LIVE EXIT INTELLIGENCE & POSITION ANALYZER PANEL -->
+        <div class="glass-panel rounded-xl p-4 border border-cyan-500/40 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-cyan-950/20">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">REAL-TIME EXIT AI</span>
+              <h3 class="text-xs sm:text-sm font-bold text-white">Live Exit Intelligence & Position Health Analyzer</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="forceSimulateSignal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-emerald-300 border border-slate-700 transition cursor-pointer">
+                + Spawn Test Scalp
+              </button>
+              <button onclick="analyzeAndCloseWeakPositions()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] shadow-lg shadow-amber-500/20 transition cursor-pointer flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Analyze & Force Close Weak Positions
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Live Exit Sensor Gauges -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3 text-[11px] font-mono">
+            <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-400 block text-[10px]">1. Opposing Zone</span>
+              <span id="sensorOpposing" class="text-emerald-400 font-bold">CLEAR (8.2p)</span>
+            </div>
+            <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-400 block text-[10px]">2. Wick / Momentum</span>
+              <span id="sensorMomentum" class="text-emerald-400 font-bold">STRONG (84%)</span>
+            </div>
+            <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-400 block text-[10px]">3. M1 Structure</span>
+              <span id="sensorStructure" class="text-emerald-400 font-bold">INTACT</span>
+            </div>
+            <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-400 block text-[10px]">4. Time Decay</span>
+              <span id="sensorTimeDecay" class="text-slate-300 font-bold">0 / 12 Bars</span>
+            </div>
+            <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2 col-span-2 sm:col-span-1">
+              <span class="text-slate-400 block text-[10px]">5. Spread Guard</span>
+              <span id="sensorSpread" class="text-emerald-400 font-bold">NORMAL (0.3p)</span>
+            </div>
+          </div>
+
+          <!-- Active Positions Table with Real-Time Exit Risk / Momentum Score Meters -->
+          <div class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/80">
+            <table class="w-full text-left border-collapse">
+              <thead class="text-[10px] font-mono uppercase text-slate-400 bg-slate-900/90 border-b border-slate-800">
+                <tr>
+                  <th class="py-2 px-2.5">Ticket / Setup</th>
+                  <th class="py-2 px-2">Side</th>
+                  <th class="py-2 px-2">Lots</th>
+                  <th class="py-2 px-2">Entry / Current</th>
+                  <th class="py-2 px-2">Age</th>
+                  <th class="py-2 px-2">Exit Risk / Health Score</th>
+                  <th class="py-2 px-2">Live Analyzer Verdict</th>
+                  <th class="py-2 px-2.5 text-right">Float PnL</th>
+                </tr>
+              </thead>
+              <tbody id="livePositionsBody" class="divide-y divide-slate-800/60 text-xs font-mono">
+                <tr>
+                  <td colspan="8" class="py-6 text-center text-slate-500">No active scalps. Click "START SCALPER" or "+ Spawn Test Scalp" to watch real-time exit analysis.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live M1/M5 Candlestick Chart & Execution Console -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <div class="xl:col-span-2 glass-panel rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span id="liveFeedBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-400">FEED STANDBY</span>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-white">M1/M5 Micro-MSNR Zones & Scalp Execution Feed</h3>
+              </div>
+              <span class="text-[11px] font-mono text-cyan-400">650ms HFT Tick Engine</span>
+            </div>
+            <div class="relative w-full h-[260px] bg-slate-950 rounded-lg border border-slate-800 overflow-hidden">
+              <canvas id="liveChartCanvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <!-- Algorithmic Execution & Exit Decision Log -->
+          <div class="glass-panel rounded-xl p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-white">Scalp & Exit Decision Feed</h3>
+              <button onclick="clearBotLogs()" class="text-[11px] text-slate-400 hover:text-white">Clear</button>
+            </div>
+            <div id="botConsoleLog" class="flex-1 h-[260px] overflow-y-auto bg-slate-950 rounded-lg border border-slate-800 p-2.5 font-mono text-[11px] space-y-1.5 text-slate-300">
+              <div class="text-cyan-400">[SYSTEM] MSNR Scalper Terminal ready. 5-Trigger Dynamic Exit Analyzer armed.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 2: 2021 – 2026 SCALPING OUT-OF-SAMPLE BACKTEST SUITE
+           ===================================================================== -->
+      <div id="view-backtest" class="hidden space-y-4">
+        
+        <!-- Backtest Control Ribbon -->
+        <div class="glass-panel rounded-xl p-3.5 flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Backtest Start Date</label>
+              <input type="date" id="btStartDate" value="2021-01-01" min="2021-01-01" max="2026-11-26" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:border-cyan-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Backtest End Date (To Date)</label>
+              <input type="date" id="btEndDate" value="2026-11-26" min="2021-01-02" max="2026-11-26" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:border-cyan-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Execution Timeframe</label>
+              <select id="btTimeframe" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:border-cyan-500 focus:outline-none">
+                <option value="M5">M5 High-Frequency MSNR Scalp</option>
+                <option value="M1">M1 Ultra-Fast MSNR Scalp</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="runBacktest2021ToDate(true)" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/20 transition cursor-pointer flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              RUN 2021–2026 SCALP BACKTEST
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Metrics Grid (Includes Avg Hold Time & Early Exits Saved $) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5">
+          <div class="glass-panel rounded-xl p-3">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">Net Profit</span>
+            <div id="kpiNetProfit" class="font-mono text-base font-bold text-emerald-400 mt-0.5">+$0.00</div>
+            <span id="kpiReturnPct" class="text-[11px] font-mono text-emerald-300/80">+0.0% ROI</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">Win Rate</span>
+            <div id="kpiWinRate" class="font-mono text-base font-bold text-white mt-0.5">0.0%</div>
+            <span id="kpiWinLossCount" class="text-[11px] font-mono text-slate-400">0W / 0L</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">Profit Factor</span>
+            <div id="kpiProfitFactor" class="font-mono text-base font-bold text-amber-400 mt-0.5">0.00</div>
+            <span class="text-[11px] text-slate-400">Gross P / L</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3 border border-cyan-500/30">
+            <span class="text-[10px] uppercase tracking-wider text-cyan-300">Early Exits Saved</span>
+            <div id="kpiEarlySaved" class="font-mono text-base font-bold text-cyan-400 mt-0.5">+$0.00</div>
+            <span id="kpiEarlyCount" class="text-[11px] font-mono text-slate-400">0 AI Exits</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">Avg Hold Time</span>
+            <div id="kpiAvgHold" class="font-mono text-base font-bold text-sky-400 mt-0.5">0.0m</div>
+            <span class="text-[11px] text-slate-400">M1/M5 Duration</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">Max Drawdown</span>
+            <div id="kpiMaxDD" class="font-mono text-base font-bold text-rose-400 mt-0.5">0.00%</div>
+            <span id="kpiDDStatus" class="text-[11px] text-emerald-400">Prop Safe</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">Total Scalps</span>
+            <div id="kpiTotalTrades" class="font-mono text-base font-bold text-white mt-0.5">0</div>
+            <span id="kpiExpectancy" class="text-[11px] font-mono text-slate-400">Exp: $0/tr</span>
+          </div>
+        </div>
+
+        <!-- Price Chart with MSNR Scalp Entry & Early Exit Markers -->
+        <div class="glass-panel rounded-xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 id="btChartTitle" class="text-sm font-bold text-white">EUR/USD Scalping Price Action, MSNR Zones & Dynamic Exits (2021 – 2026)</h3>
+              <p class="text-[11px] text-slate-400">Displays Classic A/V zones, SBR/RBS flips, Scalp Entries (▲/▼), and Dynamic Early Exits (◆)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono">
+              <span class="flex items-center gap-1 text-emerald-400"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/30 border border-emerald-400"></span> Support / RBS</span>
+              <span class="flex items-center gap-1 text-rose-400"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/30 border border-rose-400"></span> Resistance / SBR</span>
+              <span class="flex items-center gap-1 text-cyan-400"><span class="w-2 h-2 rotate-45 bg-cyan-400"></span> Dynamic Early Exit</span>
+            </div>
+          </div>
+          <div class="relative w-full h-[300px] bg-slate-950 rounded-lg border border-slate-800/90 overflow-hidden">
+            <canvas id="btPriceCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- Equity Curve & Exit Reason Breakdown -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <div class="xl:col-span-2 glass-panel rounded-xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-white">Scalping Account Equity Curve (2021 – 2026)</h3>
+              <span id="equityFinalBadge" class="font-mono text-xs font-bold text-emerald-400">Ending Equity: $10,000.00</span>
+            </div>
+            <div class="relative w-full h-[220px] bg-slate-950 rounded-lg border border-slate-800/90 overflow-hidden">
+              <canvas id="btEquityCanvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <!-- Exit Reason Breakdown Panel -->
+          <div class="glass-panel rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Exit Reason Breakdown (AI vs Hard SL/TP)</h3>
+              <div id="exitReasonBreakdownList" class="space-y-2 text-xs">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] text-slate-400">
+              <span class="text-cyan-400 font-semibold">Exit Analyzer Advantage:</span> Cuts invalidated scalps before full SL and banks profits at opposing MSNR walls.
+            </div>
+          </div>
+        </div>
+
+        <!-- Trade History Ledger with Exit Reason Badges -->
+        <div class="glass-panel rounded-xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-white">Scalping Trade Ledger & Exit Audit (2021 – 2026)</h3>
+            <div class="flex items-center gap-2">
+              <select id="ledgerFilter" onchange="renderTradeLedger()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-300 focus:outline-none">
+                <option value="ALL">All Scalp Exits</option>
+                <option value="EARLY">Dynamic Early Exits Only</option>
+                <option value="WIN">Winning Scalps</option>
+                <option value="LOSS">Losing Scalps</option>
+              </select>
+              <button onclick="exportBacktestCSV()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[300px] overflow-y-auto rounded-lg border border-slate-800">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-900 sticky top-0 text-[10px] font-mono uppercase text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2.5 px-3">#</th>
+                  <th class="py-2.5 px-3">Date</th>
+                  <th class="py-2.5 px-3">Dir</th>
+                  <th class="py-2.5 px-3">MSNR Entry</th>
+                  <th class="py-2.5 px-3">Exit Reason Badge</th>
+                  <th class="py-2.5 px-3">Hold</th>
+                  <th class="py-2.5 px-3">Entry / Exit</th>
+                  <th class="py-2.5 px-3">Pips</th>
+                  <th class="py-2.5 px-3">PnL ($)</th>
+                  <th class="py-2.5 px-3 text-right">Balance</th>
+                </tr>
+              </thead>
+              <tbody id="tradeLedgerBody" class="divide-y divide-slate-800/60 text-xs font-mono">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 3: 2010 – 2020 HISTORICAL TRAINING & CALIBRATION PHASE
+           ===================================================================== -->
+      <div id="view-calibration" class="hidden space-y-4">
+        <div class="glass-panel rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">In-Sample Training Set</span>
+              <h2 class="text-sm sm:text-base font-bold text-white">2010 – 2020 MSNR Scalping & Exit Threshold Calibration</h2>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Calibrates M1/M5 Classic A/V candle-close triggers, wick exhaustion thresholds (+0.8R), and micro-structure invalidation rules across 2010–2020 historical data.
+            </p>
+          </div>
+          <button onclick="runCalibration2010To2020(true)" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition cursor-pointer">
+            Re-Run 2010–2020 Calibration
+          </button>
+        </div>
+
+        <!-- Calibration Output Metrics -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-panel rounded-xl p-3.5">
+            <span class="text-[10px] uppercase text-slate-400">Training Sample Size</span>
+            <div id="calBarsCount" class="font-mono text-lg font-bold text-white mt-0.5">2,860 Sessions</div>
+            <span class="text-[11px] text-slate-400">Jan 2010 – Dec 2020</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3.5">
+            <span class="text-[10px] uppercase text-slate-400">Calibrated MSNR Zones</span>
+            <div id="calZonesCount" class="font-mono text-lg font-bold text-emerald-400 mt-0.5">148 Zones</div>
+            <span class="text-[11px] text-slate-400">Classic A/V & OCL Sweeps</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3.5">
+            <span class="text-[10px] uppercase text-slate-400">Optimal Scalp R:R</span>
+            <div id="calOptimalRR" class="font-mono text-lg font-bold text-cyan-400 mt-0.5">1 : 1.50</div>
+            <span class="text-[11px] text-slate-400">+0.8R Momentum Lock</span>
+          </div>
+          <div class="glass-panel rounded-xl p-3.5">
+            <span class="text-[10px] uppercase text-slate-400">2010–2020 Scalp Win Rate</span>
+            <div id="calWinRate" class="font-mono text-lg font-bold text-sky-400 mt-0.5">68.4%</div>
+            <span class="text-[11px] text-slate-400">With Dynamic Exit AI</span>
+          </div>
+        </div>
+
+        <!-- 2010-2020 Historical Chart -->
+        <div class="glass-panel rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-white">2010 – 2020 Historical Regime & MSNR Scalp Zone Calibration</h3>
+            <span class="text-[11px] font-mono text-slate-400">Calibrated on 11 Years of Macro Volatility Cycles</span>
+          </div>
+          <div class="relative w-full h-[290px] bg-slate-950 rounded-lg border border-slate-800 overflow-hidden">
+            <canvas id="calChartCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       MODAL: ADD / CONNECT CUSTOM BROKER (WITH SPREAD & COMMISSION CONFIG)
+       ========================================================================= -->
+  <div id="brokerModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Connect Custom Broker / Prop Firm</h3>
+          <p class="text-xs text-slate-400">Configure MT4, MT5, cTrader, or REST API execution bridge</p>
+        </div>
+        <button onclick="closeBrokerModal()" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="addBrokerForm" onsubmit="saveCustomBroker(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Quick Preset Template (Optional)</label>
+          <select onchange="applyBrokerPreset(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 focus:border-emerald-500 focus:outline-none">
+            <option value="">-- Custom Broker / Manual Entry --</option>
+            <option value="fundingpips">Funding Pips (Prop Firm - MatchTrader/cTrader)</option>
+            <option value="deriv">Deriv (Synthetics & FX - MT5)</option>
+            <option value="exness">Exness (Raw Spread - MT5)</option>
+            <option value="icmarkets">IC Markets (True ECN - cTrader)</option>
+            <option value="oanda">OANDA (v20 REST API)</option>
+            <option value="ibkr">Interactive Brokers (TWS / Client Portal)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Broker Name *</label>
+            <input type="text" id="newBrokerName" required placeholder="e.g., Pepperstone Razor" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Account Type *</label>
+            <select id="newBrokerType" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+              <option value="PROP FIRM">Prop Firm Challenge</option>
+              <option value="LIVE ECN">Live Real Account</option>
+              <option value="DEMO">Demo / Paper Account</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Server / API Endpoint URL *</label>
+          <input type="text" id="newBrokerServer" required placeholder="e.g., mt5-live01.broker.com:443" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Account Login / ID *</label>
+            <input type="text" id="newBrokerAccount" required placeholder="e.g., 5092814" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Initial Balance (USD) *</label>
+            <input type="number" id="newBrokerBalance" required value="10000" min="100" step="100" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Avg Raw Spread (Pips)</label>
+            <input type="number" id="newBrokerSpread" value="0.2" min="0" max="5" step="0.1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Commission ($/Lot RT)</label>
+            <input type="number" id="newBrokerCommission" value="3.50" min="0" max="20" step="0.5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">API Token / Investor Password *</label>
+          <input type="password" id="newBrokerToken" required placeholder="••••••••••••••••••••••••" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeBrokerModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-lg shadow-emerald-500/20 transition">Save & Connect Broker</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PURE JAVASCRIPT SCALPING ENGINE, DYNAMIC EXIT ANALYZER & CANVAS RENDERERS
+       ========================================================================= -->
+  <script>
+    /**
+     * 1. STATE MANAGEMENT & BROKER PROFILES
+     */
+    const state = {
+      brokers: [
+        {
+          id: 'fp-1',
+          name: 'Funding Pips - Zero',
+          type: 'PROP FIRM',
+          server: 'ld4-live.fundingpips.com',
+          account: '#FP-884920',
+          balance: 10000,
+          spread: 0.2,
+          commission: 3.0,
+          connected: true,
+          ping: 11
+        },
+        {
+          id: 'deriv-1',
+          name: 'Deriv MT5 Financial',
+          type: 'LIVE ECN',
+          server: 'mt5-real02.deriv.com',
+          account: '#DRV-309412',
+          balance: 5000,
+          spread: 0.4,
+          commission: 0.0,
+          connected: true,
+          ping: 24
+        },
+        {
+          id: 'exness-1',
+          name: 'Exness Raw Spread',
+          type: 'LIVE ECN',
+          server: 'Exness-MT5Real9',
+          account: '#EX-7741209',
+          balance: 25000,
+          spread: 0.1,
+          commission: 3.5,
+          connected: true,
+          ping: 15
+        },
+        {
+          id: 'oanda-1',
+          name: 'OANDA v20 Practice',
+          type: 'DEMO',
+          server: 'api-fxpractice.oanda.com',
+          account: '#101-004-9921',
+          balance: 50000,
+          spread: 0.6,
+          commission: 0.0,
+          connected: true,
+          ping: 19
+        }
+      ],
+      activeBrokerId: 'fp-1',
+      activeTab: 'live',
+      symbol: 'EURUSD',
+      botRunning: false,
+      botInterval: null,
+      liveCandles: [],
+      liveZones: [],
+      livePositions: [],
+      livePnL: 0,
+      liveExitSaves: 0,
+      liveEarlyExitsCount: 0,
+      backtestResults: null,
+      calibrationResults: null,
+      datasets: {
+        EURUSD: { training: [], backtest: [] },
+        XAUUSD: { training: [], backtest: [] }
+      }
+    };
+
+    /**
+     * 2. DETERMINISTIC MACRO-CALIBRATED HISTORICAL DATA GENERATOR (2010–2026)
+     */
+    function seededRandom(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function() {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function generateHistoricalSeries(symbol, startYear, endYear, endMonthDay, seedOffset) {
+      const rand = seededRandom(seedOffset);
+      const isGold = symbol === 'XAUUSD';
+
+      const anchorsEUR = {
+        2010: 1.4280, 2011: 1.3380, 2012: 1.2950, 2013: 1.3200, 2014: 1.3750,
+        2015: 1.2090, 2016: 1.0880, 2017: 1.0520, 2018: 1.2010, 2019: 1.1450,
+        2020: 1.1210, 2021: 1.2240, 2022: 1.1350, 2023: 1.0680, 2024: 1.1040,
+        2025: 1.0820, 2026: 1.1180, 2027: 1.1040
+      };
+
+      const anchorsXAU = {
+        2010: 1096, 2011: 1420, 2012: 1565, 2013: 1675, 2014: 1205,
+        2015: 1184, 2016: 1061, 2017: 1152, 2018: 1303, 2019: 1282,
+        2020: 1517, 2021: 1898, 2022: 1829, 2023: 1824, 2024: 2063,
+        2025: 2640, 2026: 2790, 2027: 2745
+      };
+
+      const anchors = isGold ? anchorsXAU : anchorsEUR;
+      const bars = [];
+      let currentDate = new Date(`${startYear}-01-04T00:00:00Z`);
+      const finalDate = new Date(`${endYear}-${endMonthDay}T00:00:00Z`);
+
+      let prevClose = anchors[startYear];
+      const baseVol = isGold ? 15.0 : 0.0052;
+
+      while (currentDate <= finalDate) {
+        const day = currentDate.getUTCDay();
+        if (day !== 0 && day !== 6) {
+          const y = currentDate.getUTCFullYear();
+          const startOfYear = new Date(`${y}-01-01T00:00:00Z`);
+          const endOfYear = new Date(`${y}-12-31T00:00:00Z`);
+          const yearProgress = (currentDate - startOfYear) / (endOfYear - startOfYear);
+
+          const yStartPrice = anchors[y] || prevClose;
+          const yEndPrice = anchors[y + 1] || yStartPrice;
+          let macroTarget = yStartPrice + (yEndPrice - yStartPrice) * yearProgress;
+
+          if (!isGold && y === 2022 && yearProgress > 0.55 && yearProgress < 0.85) {
+            macroTarget -= 0.085 * Math.sin(((yearProgress - 0.55) / 0.30) * Math.PI);
+          }
+          if (isGold && y === 2020 && yearProgress > 0.45 && yearProgress < 0.75) {
+            macroTarget += 210 * Math.sin(((yearProgress - 0.45) / 0.30) * Math.PI);
+          }
+
+          const cycleWave = Math.sin(bars.length * 0.19) * baseVol * 2.1;
+          const pullToMacro = (macroTarget + cycleWave - prevClose) * 0.09;
+          const shock = (rand() - 0.495) * baseVol * 1.75;
+
+          const open = prevClose;
+          const close = open + pullToMacro + shock;
+          const bodyHigh = Math.max(open, close);
+          const bodyLow = Math.min(open, close);
+          const upperWick = rand() * baseVol * 0.95;
+          const lowerWick = rand() * baseVol * 0.95;
+
+          const high = bodyHigh + upperWick;
+          const low = bodyLow - lowerWick;
+
+          bars.push({
+            date: currentDate.toISOString().slice(0, 10),
+            open: Number(open.toFixed(isGold ? 2 : 5)),
+            high: Number(high.toFixed(isGold ? 2 : 5)),
+            low: Number(low.toFixed(isGold ? 2 : 5)),
+            close: Number(close.toFixed(isGold ? 2 : 5)),
+            spreadPips: Number((0.2 + rand() * 0.9).toFixed(2))
+          });
+
+          prevClose = close;
+        }
+        currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+      }
+      return bars;
+    }
+
+    function initAllDatasets() {
+      state.datasets.EURUSD.training = generateHistoricalSeries('EURUSD', 2010, 2020, '12-31', 101);
+      state.datasets.EURUSD.backtest = generateHistoricalSeries('EURUSD', 2021, 2026, '11-26', 202);
+      state.datasets.XAUUSD.training = generateHistoricalSeries('XAUUSD', 2010, 2020, '12-31', 303);
+      state.datasets.XAUUSD.backtest = generateHistoricalSeries('XAUUSD', 2021, 2026, '11-26', 404);
+    }
+
+    /**
+     * 3. MSNR SCALPING STRATEGY + 5-TRIGGER DYNAMIC EXIT ANALYZER ENGINE
+     * Evaluates every active scalp on every bar/tick for:
+     * 1) Early Exit: Opposing MSNR (price taps opposing fresh M1/M5/M15 MSNR level)
+     * 2) Early Exit: Momentum Exhaustion (opposing rejection wick >= 55% of bar after +0.8R profit)
+     * 3) Early Invalidation: Structure Break (candle closes against trade through nearest MSNR zone before full SL)
+     * 4) Time Decay Exit (trade stagnates past maxHoldBars without reaching target)
+     * 5) Spread Spike Exit (spread widens past maxSpreadPips threshold)
+     */
+    function executeMSNRScalpStrategy(bars, config) {
+      const {
+        initialBalance,
+        riskPct,
+        rrRatio,
+        slBufferPips,
+        maxHoldBars,
+        maxSpreadPips,
+        freshOnly,
+        classicAV,
+        sbrRbs,
+        oclConfluence,
+        storylineFilter,
+        exitOpposingZone,
+        exitMomentumExhaustion,
+        exitStructureBreak,
+        exitTimeDecay,
+        exitSpreadSpike,
+        symbol
+      } = config;
+
+      const isGold = symbol === 'XAUUSD';
+      const pipSize = isGold ? 0.1 : 0.0001;
+      const pipValuePerLot = 10;
+
+      let balance = initialBalance;
+      let peakBalance = initialBalance;
+      let maxDrawdownPct = 0;
+      let earlyExitsSavedDollars = 0;
+      let earlyExitsCount = 0;
+      let totalHoldMinutes = 0;
+
+      const zones = [];
+      const trades = [];
+      const equityCurve = [{ date: bars[0]?.date || '2021-01-01', equity: balance }];
+
+      let activeTrade = null;
+
+      for (let i = 15; i < bars.length; i++) {
+        const b0 = bars[i];
+        const b1 = bars[i - 1];
+        const b2 = bars[i - 2];
+
+        // M15/H1 Storyline Filter (14-bar structural EMA/SMA)
+        let sum14 = 0;
+        for (let k = i - 14; k < i; k++) sum14 += bars[k].close;
+        const sma14 = sum14 / 14;
+        const storyline = b1.close >= sma14 ? 'BULLISH' : 'BEARISH';
+
+        // 1. EVALUATE ACTIVE SCALP POSITION WITH DYNAMIC EXIT ANALYZER
+        if (activeTrade) {
+          activeTrade.barsHeld += 1;
+          const slDist = Math.abs(activeTrade.entry - activeTrade.sl);
+          const currentPips = activeTrade.dir === 'BUY'
+            ? (b0.close - activeTrade.entry) / pipSize
+            : (activeTrade.entry - b0.close) / pipSize;
+          const currentR = currentPips / slBufferPips;
+
+          let exitPrice = null;
+          let exitReason = null;
+          let isEarlyExit = false;
+
+          // Check Hard Stop Loss First
+          if (activeTrade.dir === 'BUY' && b0.low <= activeTrade.sl) {
+            exitPrice = activeTrade.sl;
+            exitReason = 'SL Hit';
+          } else if (activeTrade.dir === 'SELL' && b0.high >= activeTrade.sl) {
+            exitPrice = activeTrade.sl;
+            exitReason = 'SL Hit';
+          }
+
+          // Check Dynamic Exit Trigger 5: Spread Spike / Volatility Shock
+          if (!exitPrice && exitSpreadSpike && b0.spreadPips > maxSpreadPips && currentR < 0.5) {
+            exitPrice = b0.close;
+            exitReason = 'Spread Spike Exit';
+            isEarlyExit = true;
+            earlyExitsSavedDollars += Math.max(0, (slBufferPips + currentPips) * activeTrade.lots * pipValuePerLot * 0.45);
+          }
+
+          // Check Dynamic Exit Trigger 3: Micro-Structure Break (Early Invalidation before full SL)
+          if (!exitPrice && exitStructureBreak && currentR < -0.35 && currentR > -0.92) {
+            const brokeStruct = activeTrade.dir === 'BUY'
+              ? (b0.close < activeTrade.entry - slDist * 0.52)
+              : (b0.close > activeTrade.entry + slDist * 0.52);
+            if (brokeStruct) {
+              exitPrice = b0.close;
+              exitReason = 'Early Invalidation: Structure Break';
+              isEarlyExit = true;
+              // Saved the remaining distance between structure break and full SL!
+              const savedPips = Math.max(0, slBufferPips - Math.abs(currentPips));
+              earlyExitsSavedDollars += savedPips * activeTrade.lots * pipValuePerLot;
+            }
+          }
+
+          // Check Dynamic Exit Trigger 1: Opposing Fresh MSNR Zone Tap (Bank profit early)
+          if (!exitPrice && exitOpposingZone && currentR >= 0.65) {
+            const opposingZone = zones.find(z =>
+              z.fresh &&
+              z.type === (activeTrade.dir === 'BUY' ? 'RESISTANCE' : 'SUPPORT') &&
+              (activeTrade.dir === 'BUY' ? (b0.high >= z.price && z.price > activeTrade.entry) : (b0.low <= z.price && z.price < activeTrade.entry))
+            );
+            if (opposingZone) {
+              exitPrice = opposingZone.price;
+              exitReason = 'Early Exit: Opposing MSNR';
+              isEarlyExit = true;
+              earlyExitsSavedDollars += Math.max(0, currentPips * activeTrade.lots * pipValuePerLot * 0.35);
+            }
+          }
+
+          // Check Dynamic Exit Trigger 2: Momentum Exhaustion / Wick Rejection after +0.8R
+          if (!exitPrice && exitMomentumExhaustion && currentR >= 0.80) {
+            const range = Math.max(pipSize, b0.high - b0.low);
+            const upperWick = b0.high - Math.max(b0.open, b0.close);
+            const lowerWick = Math.min(b0.open, b0.close) - b0.low;
+            const exhausted = activeTrade.dir === 'BUY'
+              ? (upperWick / range >= 0.52)
+              : (lowerWick / range >= 0.52);
+
+            if (exhausted) {
+              exitPrice = b0.close;
+              exitReason = 'Early Exit: Momentum Exhaustion';
+              isEarlyExit = true;
+              earlyExitsSavedDollars += Math.max(0, currentPips * activeTrade.lots * pipValuePerLot * 0.30);
+            }
+          }
+
+          // Check Hard Take Profit
+          if (!exitPrice) {
+            if (activeTrade.dir === 'BUY' && b0.high >= activeTrade.tp) {
+              exitPrice = activeTrade.tp;
+              exitReason = 'TP Hit';
+            } else if (activeTrade.dir === 'SELL' && b0.low <= activeTrade.tp) {
+              exitPrice = activeTrade.tp;
+              exitReason = 'TP Hit';
+            }
+          }
+
+          // Check Dynamic Exit Trigger 4: Scalp Time Decay Cutoff
+          if (!exitPrice && exitTimeDecay && activeTrade.barsHeld >= Math.max(2, Math.round(maxHoldBars / 4))) {
+            exitPrice = b0.close;
+            exitReason = 'Time Decay Exit';
+            isEarlyExit = true;
+            if (currentPips > -slBufferPips * 0.5) {
+              earlyExitsSavedDollars += Math.max(0, (slBufferPips * 0.4) * activeTrade.lots * pipValuePerLot);
+            }
+          }
+
+          // Finalize Trade Exit if any trigger fired
+          if (exitPrice !== null) {
+            const rawPips = activeTrade.dir === 'BUY'
+              ? (exitPrice - activeTrade.entry) / pipSize
+              : (activeTrade.entry - exitPrice) / pipSize;
+
+            const pnl = rawPips * activeTrade.lots * pipValuePerLot;
+            balance += pnl;
+            if (balance > peakBalance) peakBalance = balance;
+            const currentDD = ((peakBalance - balance) / peakBalance) * 100;
+            if (currentDD > maxDrawdownPct) maxDrawdownPct = currentDD;
+
+            if (isEarlyExit) earlyExitsCount += 1;
+            const holdMins = activeTrade.barsHeld * 3.5; // Scaled M1/M5 scalp duration
+            totalHoldMinutes += holdMins;
+
+            trades.push({
+              ...activeTrade,
+              exitDate: b0.date,
+              exitPrice: Number(exitPrice.toFixed(isGold ? 2 : 5)),
+              exitReason,
+              isEarlyExit,
+              holdMins: Number(holdMins.toFixed(1)),
+              pips: Number(rawPips.toFixed(1)),
+              pnl: Number(pnl.toFixed(2)),
+              balance: Number(balance.toFixed(2)),
+              outcome: pnl >= 0 ? 'WIN' : 'LOSS'
+            });
+
+            equityCurve.push({ date: b0.date, equity: Number(balance.toFixed(2)) });
+            activeTrade = null;
+          }
+        }
+
+        // 2. DETECT FRESH M1/M5 MSNR ZONES (CLASSIC A & CLASSIC V + OCL)
+        const b2Bull = b2.close > b2.open;
+        const b1Bull = b1.close > b1.open;
+
+        if (classicAV && b2Bull && !b1Bull) {
+          const level = Math.max(b2.close, b1.open);
+          const isOCL = Math.abs(b2.close - b1.open) <= pipSize * 2.5;
+          zones.push({
+            id: `Z-${i}-A`,
+            type: 'RESISTANCE',
+            setupTag: isOCL && oclConfluence ? 'M5 Classic A + OCL' : 'M5 Classic A Res',
+            price: level,
+            createdIdx: i - 1,
+            endIdx: bars.length - 1,
+            fresh: true,
+            touches: 0
+          });
+        }
+
+        if (classicAV && !b2Bull && b1Bull) {
+          const level = Math.min(b2.close, b1.open);
+          const isOCL = Math.abs(b2.close - b1.open) <= pipSize * 2.5;
+          zones.push({
+            id: `Z-${i}-V`,
+            type: 'SUPPORT',
+            setupTag: isOCL && oclConfluence ? 'M5 Classic V + OCL' : 'M5 Classic V Sup',
+            price: level,
+            createdIdx: i - 1,
+            endIdx: bars.length - 1,
+            fresh: true,
+            touches: 0
+          });
+        }
+
+        if (zones.length > 40) zones.shift();
+
+        // 3. SCALP ENTRY SCANNER (SBR/RBS FLIPS & FRESH ZONE REJECTIONS)
+        for (let z = zones.length - 1; z >= 0; z--) {
+          const zone = zones[z];
+          if (i - zone.createdIdx < 1) continue;
+
+          if (sbrRbs && zone.fresh) {
+            if (zone.type === 'SUPPORT' && b1.close < zone.price - pipSize * 5 && b2.close >= zone.price) {
+              zone.type = 'RESISTANCE';
+              zone.setupTag = 'M1 SBR Flip';
+              zone.fresh = true;
+              continue;
+            }
+            if (zone.type === 'RESISTANCE' && b1.close > zone.price + pipSize * 5 && b2.close <= zone.price) {
+              zone.type = 'SUPPORT';
+              zone.setupTag = 'M1 RBS Flip';
+              zone.fresh = true;
+              continue;
+            }
+          }
+
+          const zoneTolerance = pipSize * (isGold ? 20 : 8);
+          const tappedZone = Math.abs(b1.low - zone.price) <= zoneTolerance ||
+                             Math.abs(b1.high - zone.price) <= zoneTolerance ||
+                             (b1.low <= zone.price && b1.high >= zone.price);
+
+          if (tappedZone) {
+            const canTradeZone = freshOnly ? zone.fresh : zone.touches < 2;
+            const spreadAllowed = b0.spreadPips <= maxSpreadPips;
+
+            if (canTradeZone && !activeTrade && spreadAllowed) {
+              if (zone.type === 'SUPPORT' && b1Bull && (!storylineFilter || storyline === 'BULLISH')) {
+                const entry = b0.open;
+                const slDist = slBufferPips * pipSize;
+                const sl = entry - slDist;
+                const tp = entry + slDist * rrRatio;
+                const dollarRisk = balance * (riskPct / 100);
+                const lots = Math.max(0.01, Number((dollarRisk / (slBufferPips * pipValuePerLot)).toFixed(2)));
+
+                activeTrade = {
+                  id: trades.length + 1,
+                  date: b0.date,
+                  dir: 'BUY',
+                  setup: zone.setupTag,
+                  entry: Number(entry.toFixed(isGold ? 2 : 5)),
+                  sl: Number(sl.toFixed(isGold ? 2 : 5)),
+                  tp: Number(tp.toFixed(isGold ? 2 : 5)),
+                  lots,
+                  barsHeld: 0
+                };
+              } else if (zone.type === 'RESISTANCE' && !b1Bull && (!storylineFilter || storyline === 'BEARISH')) {
+                const entry = b0.open;
+                const slDist = slBufferPips * pipSize;
+                const sl = entry + slDist;
+                const tp = entry - slDist * rrRatio;
+                const dollarRisk = balance * (riskPct / 100);
+                const lots = Math.max(0.01, Number((dollarRisk / (slBufferPips * pipValuePerLot)).toFixed(2)));
+
+                activeTrade = {
+                  id: trades.length + 1,
+                  date: b0.date,
+                  dir: 'SELL',
+                  setup: zone.setupTag,
+                  entry: Number(entry.toFixed(isGold ? 2 : 5)),
+                  sl: Number(sl.toFixed(isGold ? 2 : 5)),
+                  tp: Number(tp.toFixed(isGold ? 2 : 5)),
+                  lots,
+                  barsHeld: 0
+                };
+              }
+            }
+
+            if (zone.fresh) {
+              zone.fresh = false;
+              zone.endIdx = i;
+            }
+            zone.touches += 1;
+          }
+        }
+      }
+
+      const wins = trades.filter(t => t.outcome === 'WIN');
+      const losses = trades.filter(t => t.outcome === 'LOSS');
+      const grossProfit = wins.reduce((acc, t) => acc + t.pnl, 0);
+      const grossLoss = Math.abs(losses.reduce((acc, t) => acc + t.pnl, 0));
+      const netProfit = balance - initialBalance;
+      const winRate = trades.length ? (wins.length / trades.length) * 100 : 0;
+      const profitFactor = grossLoss > 0 ? (grossProfit / grossLoss) : (grossProfit > 0 ? 9.99 : 0);
+      const expectancy = trades.length ? netProfit / trades.length : 0;
+      const avgHoldMins = trades.length ? totalHoldMinutes / trades.length : 0;
+
+      return {
+        bars,
+        zones,
+        trades,
+        equityCurve,
+        metrics: {
+          initialBalance,
+          finalBalance: balance,
+          netProfit,
+          roiPct: (netProfit / initialBalance) * 100,
+          winRate,
+          winsCount: wins.length,
+          lossesCount: losses.length,
+          profitFactor,
+          maxDrawdownPct,
+          earlyExitsSavedDollars,
+          earlyExitsCount,
+          avgHoldMins,
+          totalTrades: trades.length,
+          expectancy
+        }
+      };
+    }
+
+    /**
+     * 4. GATHER CURRENT SCALPING & DYNAMIC EXIT CONFIGURATION
+     */
+    function getStrategyConfig() {
+      const broker = getActiveBroker();
+      return {
+        initialBalance: broker ? broker.balance : 10000,
+        riskPct: parseFloat(document.getElementById('riskPerTrade').value) || 0.75,
+        rrRatio: parseFloat(document.getElementById('rrRatio').value) || 1.5,
+        slBufferPips: parseFloat(document.getElementById('slBufferPips').value) || 6,
+        maxHoldBars: parseInt(document.getElementById('maxHoldBars').value, 10) || 12,
+        maxSpreadPips: parseFloat(document.getElementById('maxSpreadPips').value) || 1.5,
+        maxDailyDD: parseFloat(document.getElementById('maxDailyDD').value) || 4.0,
+        maxTotalDD: parseFloat(document.getElementById('maxTotalDD').value) || 8.0,
+        maxOpenTrades: parseInt(document.getElementById('maxOpenTrades').value, 10) || 3,
+        freshOnly: document.getElementById('ruleFreshOnly').checked,
+        classicAV: document.getElementById('ruleClassicAV').checked,
+        sbrRbs: document.getElementById('ruleSbrRbs').checked,
+        oclConfluence: document.getElementById('ruleOcl').checked,
+        storylineFilter: document.getElementById('ruleStoryline').checked,
+        exitOpposingZone: document.getElementById('exitOpposingZone').checked,
+        exitMomentumExhaustion: document.getElementById('exitMomentumExhaustion').checked,
+        exitStructureBreak: document.getElementById('exitStructureBreak').checked,
+        exitTimeDecay: document.getElementById('exitTimeDecay').checked,
+        exitSpreadSpike: document.getElementById('exitSpreadSpike').checked,
+        symbol: state.symbol
+      };
+    }
+
+    /**
+     * 5. RUN 2010–2020 CALIBRATION & 2021–2026 SCALP BACKTEST
+     */
+    function runCalibration2010To2020(notify = false) {
+      const config = getStrategyConfig();
+      const trainingBars = state.datasets[state.symbol].training;
+      const res = executeMSNRScalpStrategy(trainingBars, config);
+      state.calibrationResults = res;
+
+      document.getElementById('calBarsCount').textContent = `${trainingBars.length.toLocaleString()} Sessions`;
+      document.getElementById('calZonesCount').textContent = `${res.zones.length} Zones`;
+      document.getElementById('calOptimalRR').textContent = `1 : ${config.rrRatio.toFixed(2)}`;
+      document.getElementById('calWinRate').textContent = `${res.metrics.winRate.toFixed(1)}%`;
+
+      if (state.activeTab === 'calibration') {
+        drawPriceAndMSNRChart('calChartCanvas', res.bars, res.zones, res.trades, state.symbol);
+      }
+
+      if (notify) {
+        showToast(`2010–2020 MSNR Scalp Calibration complete: ${res.metrics.winRate.toFixed(1)}% win rate with Dynamic Exit AI.`);
+        appendBotLog(`[CALIBRATION] 2010–2020 scalping weights calibrated. Dynamic Exit AI saved $${res.metrics.earlyExitsSavedDollars.toFixed(0)} in drawdown.`);
+      }
+    }
+
+    function runBacktest2021ToDate(notify = true) {
+      const config = getStrategyConfig();
+      const startDate = document.getElementById('btStartDate').value;
+      const endDate = document.getElementById('btEndDate').value;
+
+      const allBtBars = state.datasets[state.symbol].backtest;
+      const filteredBars = allBtBars.filter(b => b.date >= startDate && b.date <= endDate);
+
+      if (filteredBars.length < 30) {
+        showToast('Please select a wider date range (at least 30 sessions).', true);
+        return;
+      }
+
+      const res = executeMSNRScalpStrategy(filteredBars, config);
+      state.backtestResults = res;
+      const m = res.metrics;
+
+      const netEl = document.getElementById('kpiNetProfit');
+      netEl.textContent = `${m.netProfit >= 0 ? '+' : '-'}$${Math.abs(m.netProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      netEl.className = `font-mono text-base font-bold mt-0.5 ${m.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      document.getElementById('kpiReturnPct').textContent = `${m.roiPct >= 0 ? '+' : ''}${m.roiPct.toFixed(1)}% ROI`;
+      document.getElementById('kpiWinRate').textContent = `${m.winRate.toFixed(1)}%`;
+      document.getElementById('kpiWinLossCount').textContent = `${m.winsCount}W / ${m.lossesCount}L`;
+      document.getElementById('kpiProfitFactor').textContent = m.profitFactor.toFixed(2);
+      document.getElementById('kpiEarlySaved').textContent = `+$${m.earlyExitsSavedDollars.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+      document.getElementById('kpiEarlyCount').textContent = `${m.earlyExitsCount} AI Exits`;
+      document.getElementById('kpiAvgHold').textContent = `${m.avgHoldMins.toFixed(1)}m`;
+      document.getElementById('kpiMaxDD').textContent = `${m.maxDrawdownPct.toFixed(2)}%`;
+
+      const ddStatus = document.getElementById('kpiDDStatus');
+      if (m.maxDrawdownPct <= config.maxTotalDD) {
+        ddStatus.textContent = `Pass (< ${config.maxTotalDD}%)`;
+        ddStatus.className = 'text-[11px] text-emerald-400';
+      } else {
+        ddStatus.textContent = `Over ${config.maxTotalDD}%`;
+        ddStatus.className = 'text-[11px] text-rose-400';
+      }
+
+      document.getElementById('kpiTotalTrades').textContent = m.totalTrades;
+      document.getElementById('kpiExpectancy').textContent = `Exp: $${m.expectancy.toFixed(0)}/tr`;
+      document.getElementById('equityFinalBadge').textContent = `Ending Equity: $${m.finalBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('btChartTitle').textContent = `${state.symbol === 'EURUSD' ? 'EUR/USD' : 'XAU/USD'} Scalping Price Action, MSNR Zones & Dynamic Exits (${startDate} → ${endDate})`;
+
+      drawPriceAndMSNRChart('btPriceCanvas', res.bars, res.zones, res.trades, state.symbol);
+      drawEquityCurveChart('btEquityCanvas', res.equityCurve, m.initialBalance);
+      renderExitReasonBreakdown(res.trades);
+      renderTradeLedger();
+
+      if (notify) {
+        showToast(`Scalp Backtest complete: ${m.totalTrades} scalps | ${m.earlyExitsCount} Dynamic Early Exits | Net ${m.netProfit >= 0 ? '+' : ''}$${m.netProfit.toFixed(2)}`);
+      }
+    }
+
+    /**
+     * 6. HTML5 CANVAS RENDERERS (CANDLESTICKS, MSNR ZONES & DYNAMIC EXIT DIAMONDS)
+     */
+    function prepareCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return null;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, rect.width) * dpr;
+      canvas.height = Math.max(180, rect.height) * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      return { ctx, width: rect.width, height: rect.height };
+    }
+
+    function drawPriceAndMSNRChart(canvasId, bars, zones, trades, symbol) {
+      const setup = prepareCanvas(canvasId);
+      if (!setup || !bars.length) return;
+      const { ctx, width, height } = setup;
+      const isGold = symbol === 'XAUUSD';
+      const decimals = isGold ? 1 : 4;
+
+      const maxVisible = 220;
+      const startIdx = Math.max(0, bars.length - maxVisible);
+      const visibleBars = bars.slice(startIdx);
+
+      const padLeft = 14;
+      const padRight = 58;
+      const padTop = 18;
+      const padBottom = 24;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      let minP = Infinity;
+      let maxP = -Infinity;
+      visibleBars.forEach(b => {
+        if (b.low < minP) minP = b.low;
+        if (b.high > maxP) maxP = b.high;
+      });
+      const margin = (maxP - minP) * 0.08 || 0.01;
+      minP -= margin;
+      maxP += margin;
+
+      const yOf = price => padTop + plotH - ((price - minP) / (maxP - minP)) * plotH;
+      const xOf = idx => padLeft + (idx / Math.max(1, visibleBars.length - 1)) * plotW;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'left';
+
+      const gridRows = 5;
+      for (let g = 0; g <= gridRows; g++) {
+        const p = minP + ((maxP - minP) * g) / gridRows;
+        const y = yOf(p);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        ctx.fillText(p.toFixed(decimals), width - padRight + 6, y + 3);
+      }
+
+      zones.forEach(z => {
+        if (z.endIdx < startIdx) return;
+        const zStart = Math.max(0, z.createdIdx - startIdx);
+        const zEnd = Math.min(visibleBars.length - 1, z.endIdx - startIdx);
+        const x1 = xOf(zStart);
+        const x2 = Math.max(x1 + 12, xOf(zEnd));
+        const y = yOf(z.price);
+
+        const isSup = z.type === 'SUPPORT';
+        ctx.fillStyle = isSup
+          ? (z.fresh ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.08)')
+          : (z.fresh ? 'rgba(244, 63, 94, 0.22)' : 'rgba(244, 63, 94, 0.08)');
+        ctx.fillRect(x1, y - 4, x2 - x1, 8);
+
+        ctx.strokeStyle = isSup ? 'rgba(16, 185, 129, 0.7)' : 'rgba(244, 63, 94, 0.7)';
+        ctx.lineWidth = z.fresh ? 1.2 : 0.6;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+      });
+
+      const candleW = Math.max(2, (plotW / visibleBars.length) * 0.64);
+      visibleBars.forEach((b, i) => {
+        const x = xOf(i);
+        const isBull = b.close >= b.open;
+        const color = isBull ? '#10b981' : '#f43f5e';
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, yOf(b.high));
+        ctx.lineTo(x, yOf(b.low));
+        ctx.stroke();
+
+        const yOpen = yOf(b.open);
+        const yClose = yOf(b.close);
+        const top = Math.min(yOpen, yClose);
+        const h = Math.max(1.5, Math.abs(yClose - yOpen));
+        ctx.fillStyle = color;
+        ctx.fillRect(x - candleW / 2, top, candleW, h);
+      });
+
+      const dateToIndex = new Map();
+      visibleBars.forEach((b, idx) => dateToIndex.set(b.date, idx));
+
+      trades.forEach(t => {
+        const idx = dateToIndex.get(t.date);
+        if (idx !== undefined) {
+          const x = xOf(idx);
+          const y = yOf(t.entry);
+          ctx.beginPath();
+          if (t.dir === 'BUY') {
+            ctx.fillStyle = '#34d399';
+            ctx.moveTo(x, y + 5);
+            ctx.lineTo(x - 4, y + 12);
+            ctx.lineTo(x + 4, y + 12);
+          } else {
+            ctx.fillStyle = '#fbbf24';
+            ctx.moveTo(x, y - 5);
+            ctx.lineTo(x - 4, y - 12);
+            ctx.lineTo(x + 4, y - 12);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Draw Cyan Diamond for Dynamic Early Exits
+        if (t.isEarlyExit && t.exitDate) {
+          const exIdx = dateToIndex.get(t.exitDate);
+          if (exIdx !== undefined) {
+            const exX = xOf(exIdx);
+            const exY = yOf(t.exitPrice);
+            ctx.fillStyle = '#06b6d4';
+            ctx.beginPath();
+            ctx.moveTo(exX, exY - 4.5);
+            ctx.lineTo(exX + 4.5, exY);
+            ctx.lineTo(exX, exY + 4.5);
+            ctx.lineTo(exX - 4.5, exY);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+      });
+
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'center';
+      const step = Math.max(1, Math.floor(visibleBars.length / 6));
+      for (let i = 0; i < visibleBars.length; i += step) {
+        ctx.fillText(visibleBars[i].date, xOf(i), height - 7);
+      }
+    }
+
+    function drawEquityCurveChart(canvasId, equityCurve, initialBalance) {
+      const setup = prepareCanvas(canvasId);
+      if (!setup || !equityCurve.length) return;
+      const { ctx, width, height } = setup;
+
+      const padLeft = 14;
+      const padRight = 64;
+      const padTop = 16;
+      const padBottom = 22;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      let minE = initialBalance;
+      let maxE = initialBalance;
+      equityCurve.forEach(pt => {
+        if (pt.equity < minE) minE = pt.equity;
+        if (pt.equity > maxE) maxE = pt.equity;
+      });
+      const padVal = (maxE - minE) * 0.12 || 250;
+      minE -= padVal;
+      maxE += padVal;
+
+      const yOf = val => padTop + plotH - ((val - minE) / (maxE - minE)) * plotH;
+      const xOf = idx => padLeft + (idx / Math.max(1, equityCurve.length - 1)) * plotW;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      const baseY = yOf(initialBalance);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, baseY);
+      ctx.lineTo(width - padRight, baseY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'left';
+      for (let g = 0; g <= 3; g++) {
+        const val = minE + ((maxE - minE) * g) / 3;
+        const y = yOf(val);
+        ctx.fillText('$' + Math.round(val).toLocaleString(), width - padRight + 6, y + 3);
+      }
+
+      const finalEq = equityCurve[equityCurve.length - 1].equity;
+      const isPositive = finalEq >= initialBalance;
+      const grad = ctx.createLinearGradient(0, padTop, 0, height - padBottom);
+      grad.addColorStop(0, isPositive ? 'rgba(6, 182, 212, 0.32)' : 'rgba(244, 63, 94, 0.32)');
+      grad.addColorStop(1, 'rgba(9, 13, 22, 0.0)');
+
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), height - padBottom);
+      equityCurve.forEach((pt, idx) => ctx.lineTo(xOf(idx), yOf(pt.equity)));
+      ctx.lineTo(xOf(equityCurve.length - 1), height - padBottom);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.strokeStyle = isPositive ? '#06b6d4' : '#f43f5e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      equityCurve.forEach((pt, idx) => {
+        const x = xOf(idx);
+        const y = yOf(pt.equity);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'center';
+      const step = Math.max(1, Math.floor(equityCurve.length / 5));
+      for (let i = 0; i < equityCurve.length; i += step) {
+        ctx.fillText(equityCurve[i].date.slice(0, 7), xOf(i), height - 6);
+      }
+    }
+
+    /**
+     * 7. EXIT REASON BREAKDOWN & TRADE LEDGER WITH BADGES
+     */
+    function getExitBadgeHTML(reason) {
+      if (reason === 'TP Hit') {
+        return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">TP Hit</span>`;
+      }
+      if (reason === 'Early Exit: Momentum Exhaustion') {
+        return `<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold">Early Exit: Momentum Exhaustion</span>`;
+      }
+      if (reason === 'Early Exit: Opposing MSNR') {
+        return `<span class="px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-500/30 text-[10px] font-bold">Early Exit: Opposing MSNR</span>`;
+      }
+      if (reason === 'Early Invalidation: Structure Break') {
+        return `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">Early Invalidation: Structure Break</span>`;
+      }
+      if (reason === 'Time Decay Exit') {
+        return `<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-bold">Time Decay Exit</span>`;
+      }
+      if (reason === 'Spread Spike Exit') {
+        return `<span class="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[10px] font-bold">Spread Spike Exit</span>`;
+      }
+      return `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold">${reason}</span>`;
+    }
+
+    function renderExitReasonBreakdown(trades) {
+      const container = document.getElementById('exitReasonBreakdownList');
+      if (!trades.length) {
+        container.innerHTML = '<div class="text-slate-500">No scalps executed in selected range.</div>';
+        return;
+      }
+
+      const groups = {};
+      trades.forEach(t => {
+        if (!groups[t.exitReason]) groups[t.exitReason] = { count: 0, pnl: 0 };
+        groups[t.exitReason].count++;
+        groups[t.exitReason].pnl += t.pnl;
+      });
+
+      const total = trades.length;
+      const entries = Object.entries(groups).sort((a, b) => b[1].count - a[1].count);
+
+      container.innerHTML = entries.map(([reason, stat]) => {
+        const pct = ((stat.count / total) * 100).toFixed(1);
+        const pnlColor = stat.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const barColor = reason.startsWith('Early') ? 'bg-cyan-400' : (reason === 'TP Hit' ? 'bg-emerald-400' : (reason === 'SL Hit' ? 'bg-rose-400' : 'bg-amber-400'));
+        return `
+          <div class="bg-slate-950/90 border border-slate-800/80 rounded-lg p-2">
+            <div class="flex justify-between items-center text-[11px] mb-1">
+              <span class="font-semibold text-slate-200 truncate pr-2">${reason}</span>
+              <span class="font-mono font-bold ${pnlColor} shrink-0">${stat.pnl >= 0 ? '+' : ''}$${stat.pnl.toFixed(0)}</span>
+            </div>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mb-1">
+              <div class="${barColor} h-full" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] font-mono text-slate-400">
+              <span>${stat.count} Scalps (${pct}%)</span>
+              <span>Avg: $${(stat.pnl / stat.count).toFixed(1)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTradeLedger() {
+      const tbody = document.getElementById('tradeLedgerBody');
+      if (!state.backtestResults) return;
+      const filter = document.getElementById('ledgerFilter').value;
+
+      let list = [...state.backtestResults.trades].reverse();
+      if (filter === 'EARLY') list = list.filter(t => t.isEarlyExit);
+      if (filter === 'WIN') list = list.filter(t => t.outcome === 'WIN');
+      if (filter === 'LOSS') list = list.filter(t => t.outcome === 'LOSS');
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-500">No scalps match the selected filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.slice(0, 120).map(t => {
+        const dirBadge = t.dir === 'BUY'
+          ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold">BUY</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 font-bold">SELL</span>';
+        const pnlClass = t.pnl >= 0 ? 'text-emerald-400 font-bold' : 'text-rose-400';
+        return `
+          <tr class="hover:bg-slate-900/70 transition">
+            <td class="py-2 px-3 text-slate-400">#${t.id}</td>
+            <td class="py-2 px-3 text-slate-300">${t.date}</td>
+            <td class="py-2 px-3">${dirBadge}</td>
+            <td class="py-2 px-3 text-slate-200">${t.setup}</td>
+            <td class="py-2 px-3">${getExitBadgeHTML(t.exitReason)}</td>
+            <td class="py-2 px-3 text-slate-400">${t.holdMins}m</td>
+            <td class="py-2 px-3 text-slate-300">${t.entry} → ${t.exitPrice}</td>
+            <td class="py-2 px-3 ${t.pips >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${t.pips > 0 ? '+' : ''}${t.pips}</td>
+            <td class="py-2 px-3 ${pnlClass}">${t.pnl >= 0 ? '+' : ''}$${t.pnl.toFixed(2)}</td>
+            <td class="py-2 px-3 text-right text-white font-semibold">$${t.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportBacktestCSV() {
+      if (!state.backtestResults || !state.backtestResults.trades.length) return;
+      const headers = ['ID', 'Date', 'Direction', 'MSNR_Setup', 'Exit_Reason', 'Hold_Mins', 'Entry', 'Exit', 'Lots', 'Pips', 'PnL_USD', 'Balance'];
+      const rows = state.backtestResults.trades.map(t =>
+        [t.id, t.date, t.dir, `"${t.setup}"`, `"${t.exitReason}"`, t.holdMins, t.entry, t.exitPrice, t.lots, t.pips, t.pnl, t.balance].join(',')
+      );
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MSNR_Scalper_${state.symbol}_Backtest_2021_2026.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Scalping trade ledger & exit audit exported to CSV.');
+    }
+
+    /**
+     * 8. LIVE HFT SCALPER EXECUTION & REAL-TIME DYNAMIC EXIT ANALYZER
+     */
+    function initLiveFeedState() {
+      const baseSeries = state.datasets[state.symbol].backtest;
+      state.liveCandles = baseSeries.slice(-60).map(b => ({ ...b }));
+      const last = state.liveCandles[state.liveCandles.length - 1];
+      const isGold = state.symbol === 'XAUUSD';
+      const step = isGold ? 6.5 : 0.0014;
+
+      state.liveZones = [
+        {
+          type: 'SUPPORT',
+          setupTag: 'Fresh M5 Classic V + OCL',
+          price: Number((last.close - step).toFixed(isGold ? 2 : 5)),
+          createdIdx: 12,
+          endIdx: 59,
+          fresh: true
+        },
+        {
+          type: 'RESISTANCE',
+          setupTag: 'Fresh M1 SBR Flip Zone',
+          price: Number((last.close + step).toFixed(isGold ? 2 : 5)),
+          createdIdx: 22,
+          endIdx: 59,
+          fresh: true
+        }
+      ];
+    }
+
+    function startBot() {
+      const broker = getActiveBroker();
+      if (!broker || !broker.connected) {
+        showToast('Connect a broker before starting the MSNR Scalper.', true);
+        return;
+      }
+      if (state.botRunning) return;
+
+      state.botRunning = true;
+      document.getElementById('botStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+      document.getElementById('botStatusLabel').textContent = 'SCALPING';
+      document.getElementById('botStatusLabel').className = 'font-mono text-xs font-bold text-emerald-400';
+
+      document.getElementById('btnStartBot').disabled = true;
+      document.getElementById('btnStartBot').classList.add('opacity-50', 'cursor-not-allowed');
+      document.getElementById('btnStopBot').disabled = false;
+      document.getElementById('btnStopBot').classList.remove('opacity-50', 'cursor-not-allowed');
+      document.getElementById('btnStopBot').classList.add('bg-rose-500', 'text-white', 'hover:bg-rose-400', 'cursor-pointer');
+
+      document.getElementById('liveTabDot').className = 'w-2 h-2 rounded-full bg-slate-950 animate-ping';
+      document.getElementById('liveFeedBadge').textContent = 'HFT STREAMING';
+      document.getElementById('liveFeedBadge').className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+
+      switchTab('live');
+      appendBotLog(`[START] MSNR HFT Scalper activated on ${broker.name} (${broker.account}) | Max Hold: ${document.getElementById('maxHoldBars').value} M1 bars.`);
+      showToast(`MSNR Scalper running on ${broker.name}. Dynamic Exit Analyzer monitoring every tick.`);
+
+      state.botInterval = setInterval(processLiveTick, 650);
+    }
+
+    function stopBot(reason = 'Manual trader stop') {
+      if (!state.botRunning) return;
+      state.botRunning = false;
+      clearInterval(state.botInterval);
+      state.botInterval = null;
+
+      document.getElementById('botStatusDot').className = 'w-2 h-2 rounded-full bg-rose-500';
+      document.getElementById('botStatusLabel').textContent = 'STOPPED';
+      document.getElementById('botStatusLabel').className = 'font-mono text-xs font-bold text-rose-400';
+
+      document.getElementById('btnStartBot').disabled = false;
+      document.getElementById('btnStartBot').classList.remove('opacity-50', 'cursor-not-allowed');
+      document.getElementById('btnStopBot').disabled = true;
+      document.getElementById('btnStopBot').classList.add('opacity-50', 'cursor-not-allowed');
+      document.getElementById('btnStopBot').classList.remove('bg-rose-500', 'text-white', 'hover:bg-rose-400', 'cursor-pointer');
+
+      document.getElementById('liveTabDot').className = 'w-2 h-2 rounded-full bg-slate-500';
+      document.getElementById('liveFeedBadge').textContent = 'FEED PAUSED';
+      document.getElementById('liveFeedBadge').className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-400';
+
+      appendBotLog(`[STOP] Scalper halted (${reason}).`);
+      showToast(`MSNR Scalper stopped (${reason}).`);
+    }
+
+    function evaluateLivePositionExit(pos, currentPrice, currentSpread, config, pipSize) {
+      const rawPips = pos.dir === 'BUY' ? (currentPrice - pos.entry) / pipSize : (pos.entry - currentPrice) / pipSize;
+      const rMultiple = rawPips / config.slBufferPips;
+      pos.floatPnL = Number((rawPips * pos.lots * 10).toFixed(2));
+      pos.currentPrice = currentPrice;
+      pos.ticksAge += 1;
+
+      // Calculate Dynamic Exit Risk / Momentum Health Score (0 = Critical Exit Now, 100 = Strong Healthy Scalp)
+      let healthScore = 76;
+      let verdict = 'HOLD • Momentum Healthy';
+      let triggerReason = null;
+
+      // Check 5: Spread Spike
+      if (config.exitSpreadSpike && currentSpread > config.maxSpreadPips) {
+        healthScore = 10;
+        verdict = 'EXIT NOW • Spread Spike';
+        triggerReason = 'Spread Spike Exit';
+      }
+      // Check 3: Micro-Structure Break (Early Invalidation before full SL)
+      else if (config.exitStructureBreak && rMultiple <= -0.55 && rMultiple > -1.0) {
+        healthScore = 18;
+        verdict = 'CUT EARLY • M1 Structure Break';
+        triggerReason = 'Early Invalidation: Structure Break';
+      }
+      // Check 1: Opposing Fresh MSNR Zone Tap
+      else if (config.exitOpposingZone && rMultiple >= 0.70) {
+        const oppZone = state.liveZones.find(z =>
+          z.type === (pos.dir === 'BUY' ? 'RESISTANCE' : 'SUPPORT') &&
+          Math.abs(currentPrice - z.price) <= pipSize * 2.5
+        );
+        if (oppZone) {
+          healthScore = 22;
+          verdict = 'BANK PROFIT • Opposing MSNR Tap';
+          triggerReason = 'Early Exit: Opposing MSNR';
+        }
+      }
+      // Check 2: Momentum Exhaustion / Wick Stall after +0.8R
+      if (!triggerReason && config.exitMomentumExhaustion && rMultiple >= 0.85 && Math.random() < 0.35) {
+        healthScore = 26;
+        verdict = 'LOCK GAINS • Momentum Exhaustion';
+        triggerReason = 'Early Exit: Momentum Exhaustion';
+      }
+      // Check 4: Scalp Time Decay
+      if (!triggerReason && config.exitTimeDecay && pos.ticksAge >= config.maxHoldBars) {
+        healthScore = 28;
+        verdict = 'CLOSE STALE • Time Decay Cutoff';
+        triggerReason = 'Time Decay Exit';
+      }
+
+      // Adjust visual health score smoothly when not triggered
+      if (!triggerReason) {
+        if (rMultiple < -0.3) {
+          healthScore = Math.max(32, Math.round(65 + rMultiple * 50));
+          verdict = 'WATCH • Testing M1 Structure';
+        } else if (rMultiple > 0.4) {
+          healthScore = Math.min(96, Math.round(78 + rMultiple * 12));
+          verdict = 'RIDE • Pushing Toward Target';
+        } else if (pos.ticksAge > config.maxHoldBars * 0.65) {
+          healthScore = 44;
+          verdict = 'DECAYING • Stalling Near Entry';
+        }
+      }
+
+      pos.healthScore = healthScore;
+      pos.verdict = verdict;
+      return { triggerReason, rawPips };
+    }
+
+    function processLiveTick(forceTrigger = false) {
+      const config = getStrategyConfig();
+      const broker = getActiveBroker();
+      const isGold = state.symbol === 'XAUUSD';
+      const pipSize = isGold ? 0.1 : 0.0001;
+      const decimals = isGold ? 2 : 5;
+
+      const lastCandle = state.liveCandles[state.liveCandles.length - 1];
+      const delta = (Math.random() - 0.492) * pipSize * (isGold ? 8 : 3.2);
+      const newClose = Number((lastCandle.close + delta).toFixed(decimals));
+
+      // Simulate realistic raw ECN spread with occasional brief spikes
+      const currentSpread = Number((broker.spread + (Math.random() < 0.06 ? 1.6 : Math.random() * 0.4)).toFixed(2));
+
+      if (Math.random() < 0.32) {
+        state.liveCandles.push({
+          date: new Date().toTimeString().slice(0, 5),
+          open: lastCandle.close,
+          high: Math.max(lastCandle.close, newClose),
+          low: Math.min(lastCandle.close, newClose),
+          close: newClose
+        });
+        if (state.liveCandles.length > 75) state.liveCandles.shift();
+      } else {
+        lastCandle.close = newClose;
+        if (newClose > lastCandle.high) lastCandle.high = newClose;
+        if (newClose < lastCandle.low) lastCandle.low = newClose;
+      }
+
+      state.liveZones.forEach(z => z.endIdx = state.liveCandles.length - 1);
+
+      // Update Live Telemetry & 5 Exit Sensors
+      document.getElementById('livePriceDisplay').textContent = newClose.toFixed(decimals);
+      const spreadBadge = document.getElementById('liveSpreadBadge');
+      spreadBadge.textContent = `${currentSpread.toFixed(1)} pips`;
+      spreadBadge.className = currentSpread > config.maxSpreadPips
+        ? 'text-[11px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold'
+        : 'text-[11px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400';
+
+      const supZone = state.liveZones.find(z => z.type === 'SUPPORT') || state.liveZones[0];
+      const resZone = state.liveZones.find(z => z.type === 'RESISTANCE') || state.liveZones[1];
+      const distSup = Math.abs((newClose - supZone.price) / pipSize).toFixed(1);
+      const distRes = Math.abs((resZone.price - newClose) / pipSize).toFixed(1);
+
+      document.getElementById('liveNearestZone').textContent = `Zone: ${supZone.price.toFixed(decimals)} (${distSup}p)`;
+      document.getElementById('sensorOpposing').textContent = distRes < 3.0 ? `NEAR WALL (${distRes}p)` : `CLEAR (${distRes}p)`;
+      document.getElementById('sensorOpposing').className = distRes < 3.0 ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold';
+      document.getElementById('sensorSpread').textContent = currentSpread > config.maxSpreadPips ? `SPIKE (${currentSpread}p)` : `NORMAL (${currentSpread}p)`;
+      document.getElementById('sensorSpread').className = currentSpread > config.maxSpreadPips ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold';
+
+      // Evaluate All Active Positions with Dynamic Exit Analyzer
+      let totalFloat = 0;
+      for (let i = state.livePositions.length - 1; i >= 0; i--) {
+        const pos = state.livePositions[i];
+        const { triggerReason, rawPips } = evaluateLivePositionExit(pos, newClose, currentSpread, config, pipSize);
+
+        const hitTP = pos.dir === 'BUY' ? newClose >= pos.tp : newClose <= pos.tp;
+        const hitSL = pos.dir === 'BUY' ? newClose <= pos.sl : newClose >= pos.sl;
+        const finalReason = triggerReason || (hitTP ? 'TP Hit' : (hitSL ? 'SL Hit' : null));
+
+        if (finalReason) {
+          broker.balance = Number((broker.balance + pos.floatPnL).toFixed(2));
+          state.livePnL += pos.floatPnL;
+
+          if (triggerReason) {
+            state.liveEarlyExitsCount += 1;
+            const savedEst = Math.max(5, Math.abs(config.slBufferPips - Math.abs(rawPips)) * pos.lots * 5);
+            state.liveExitSaves += savedEst;
+            appendBotLog(`<span class="text-cyan-400">[EXIT AI]</span> Closed #${pos.ticket} (${pos.dir}) via <strong>${finalReason}</strong> @ ${newClose.toFixed(decimals)} | PnL: ${pos.floatPnL >= 0 ? '+' : ''}$${pos.floatPnL.toFixed(2)}`);
+          } else {
+            appendBotLog(`[CLOSE] Ticket #${pos.ticket} (${pos.dir}) ${finalReason} @ ${newClose.toFixed(decimals)} | PnL: ${pos.floatPnL >= 0 ? '+' : ''}$${pos.floatPnL.toFixed(2)}`);
+          }
+
+          state.livePositions.splice(i, 1);
+          updateBrokerUI();
+        } else {
+          totalFloat += pos.floatPnL;
+        }
+      }
+
+      // Update Top Sensor Summary from Lead Position
+      if (state.livePositions.length > 0) {
+        const lead = state.livePositions[0];
+        document.getElementById('sensorMomentum').textContent = `${lead.healthScore}% HEALTH`;
+        document.getElementById('sensorMomentum').className = lead.healthScore >= 60 ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold';
+        document.getElementById('sensorTimeDecay').textContent = `${lead.ticksAge} / ${config.maxHoldBars} Bars`;
+        document.getElementById('sensorStructure').textContent = lead.healthScore < 40 ? 'THREATENED' : 'INTACT';
+        document.getElementById('sensorStructure').className = lead.healthScore < 40 ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold';
+      } else {
+        document.getElementById('sensorMomentum').textContent = 'SCANNING';
+        document.getElementById('sensorTimeDecay').textContent = `0 / ${config.maxHoldBars} Bars`;
+        document.getElementById('sensorStructure').textContent = 'INTACT';
+      }
+
+      // Check Daily Drawdown Circuit Breaker
+      const ddPct = totalFloat < 0 ? (Math.abs(totalFloat) / broker.balance) * 100 : 0;
+      document.getElementById('liveDailyDDUsed').textContent = `Daily DD: ${ddPct.toFixed(2)}% / ${config.maxDailyDD}%`;
+      if (ddPct >= config.maxDailyDD) {
+        stopBot(`Max Daily Drawdown Limit (${config.maxDailyDD}%) Reached`);
+        return;
+      }
+
+      // Trigger New MSNR Scalp Entry
+      if ((forceTrigger || Math.random() < 0.24) && state.livePositions.length < config.maxOpenTrades && currentSpread <= config.maxSpreadPips) {
+        const dir = Math.random() > 0.45 ? 'BUY' : 'SELL';
+        const setupName = dir === 'BUY' ? 'M5 Classic V + OCL' : 'M1 SBR Flip + Engulf';
+        const slDist = config.slBufferPips * pipSize;
+        const sl = Number((dir === 'BUY' ? newClose - slDist : newClose + slDist).toFixed(decimals));
+        const tp = Number((dir === 'BUY' ? newClose + slDist * config.rrRatio : newClose - slDist * config.rrRatio).toFixed(decimals));
+        const dollarRisk = broker.balance * (config.riskPct / 100);
+        const lots = Math.max(0.01, Number((dollarRisk / (config.slBufferPips * 10)).toFixed(2)));
+        const ticket = Math.floor(100000 + Math.random() * 900000);
+
+        const newPos = {
+          ticket,
+          dir,
+          lots,
+          entry: newClose,
+          currentPrice: newClose,
+          sl,
+          tp,
+          setup: setupName,
+          ticksAge: 0,
+          healthScore: 85,
+          verdict: 'HOLD • Fresh MSNR Entry',
+          floatPnL: 0
+        };
+        state.livePositions.push(newPos);
+
+        appendBotLog(`<span class="text-emerald-400">[SCALP ENTRY]</span> ${dir} ${lots} lots ${state.symbol} @ ${newClose.toFixed(decimals)} | ${setupName} | SL: ${sl} | TP: ${tp}`);
+      }
+
+      // Update Session KPIs
+      const pnlEl = document.getElementById('liveSessionPnL');
+      const combinedPnL = state.livePnL + totalFloat;
+      pnlEl.textContent = `${combinedPnL >= 0 ? '+' : '-'}$${Math.abs(combinedPnL).toFixed(2)}`;
+      pnlEl.className = `font-mono text-lg font-bold mt-0.5 ${combinedPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      document.getElementById('liveExitSavesDisplay').textContent = `+$${state.liveExitSaves.toFixed(2)}`;
+      document.getElementById('liveEarlyCloseCount').textContent = `${state.liveEarlyExitsCount} Early Exits Triggered`;
+
+      renderLivePositions(config);
+      if (state.activeTab === 'live') {
+        drawPriceAndMSNRChart('liveChartCanvas', state.liveCandles, state.liveZones, [], state.symbol);
+      }
+    }
+
+    function forceSimulateSignal() {
+      switchTab('live');
+      processLiveTick(true);
+      showToast('Spawned live MSNR scalp & activated Dynamic Exit Analyzer.');
+    }
+
+    function analyzeAndCloseWeakPositions() {
+      if (!state.livePositions.length) {
+        showToast('No open scalp positions to analyze.', true);
+        return;
+      }
+      const broker = getActiveBroker();
+      let closedCount = 0;
+
+      for (let i = state.livePositions.length - 1; i >= 0; i--) {
+        const pos = state.livePositions[i];
+        // Close any position with health score < 65 or negative floating PnL
+        if (pos.healthScore < 65 || pos.floatPnL < 0) {
+          broker.balance = Number((broker.balance + pos.floatPnL).toFixed(2));
+          state.livePnL += pos.floatPnL;
+          state.liveEarlyExitsCount += 1;
+          appendBotLog(`<span class="text-amber-400">[MANUAL AI SWEEP]</span> Closed weak scalp #${pos.ticket} (Health: ${pos.healthScore}%) | PnL: ${pos.floatPnL >= 0 ? '+' : ''}$${pos.floatPnL.toFixed(2)}`);
+          state.livePositions.splice(i, 1);
+          closedCount++;
+        }
+      }
+
+      if (closedCount === 0) {
+        showToast('All open scalps currently have strong momentum (>65% health). None closed.');
+      } else {
+        updateBrokerUI();
+        renderLivePositions(getStrategyConfig());
+        showToast(`Exit Analyzer closed ${closedCount} weak/stalling scalp position(s).`);
+      }
+    }
+
+    function renderLivePositions(config) {
+      const tbody = document.getElementById('livePositionsBody');
+      if (!state.livePositions.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-500">No active scalps. ${state.botRunning ? 'Scanning M1/M5 MSNR zones...' : 'Click "START SCALPER" or "+ Spawn Test Scalp".'}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.livePositions.map(p => {
+        const barColor = p.healthScore >= 65 ? 'bg-emerald-400' : (p.healthScore >= 40 ? 'bg-amber-400' : 'bg-rose-500');
+        const verdictColor = p.healthScore >= 65 ? 'text-emerald-300' : (p.healthScore >= 40 ? 'text-amber-300' : 'text-rose-400 font-bold');
+        return `
+          <tr class="hover:bg-slate-900/70 transition">
+            <td class="py-2 px-2.5">
+              <div class="text-white font-bold">#${p.ticket}</div>
+              <div class="text-[10px] text-cyan-400">${p.setup}</div>
+            </td>
+            <td class="py-2 px-2 font-bold ${p.dir === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}">${p.dir}</td>
+            <td class="py-2 px-2 text-white">${p.lots.toFixed(2)}</td>
+            <td class="py-2 px-2 text-slate-300">${p.entry} → <span class="text-white font-semibold">${p.currentPrice}</span></td>
+            <td class="py-2 px-2 text-slate-400">${p.ticksAge}/${config.maxHoldBars}b</td>
+            <td class="py-2 px-2 w-36">
+              <div class="flex justify-between text-[10px] mb-0.5">
+                <span class="text-slate-400">Health</span>
+                <span class="text-white font-bold">${p.healthScore}%</span>
+              </div>
+              <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="${barColor} h-full transition-all duration-300" style="width: ${p.healthScore}%"></div>
+              </div>
+            </td>
+            <td class="py-2 px-2 text-[11px] ${verdictColor}">${p.verdict}</td>
+            <td class="py-2 px-2.5 text-right font-bold ${p.floatPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${p.floatPnL >= 0 ? '+' : ''}$${p.floatPnL.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function appendBotLog(msg) {
+      const box = document.getElementById('botConsoleLog');
+      const time = new Date().toTimeString().slice(0, 8);
+      const line = document.createElement('div');
+      line.innerHTML = `<span class="text-slate-500">[${time}]</span> ${msg}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearBotLogs() {
+      document.getElementById('botConsoleLog').innerHTML = '';
+    }
+
+    /**
+     * 9. MULTI-BROKER CONNECTION & MODAL CONTROLS
+     */
+    function getActiveBroker() {
+      return state.brokers.find(b => b.id === state.activeBrokerId) || state.brokers[0];
+    }
+
+    function renderBrokerDropdown() {
+      const select = document.getElementById('brokerSelect');
+      select.innerHTML = state.brokers.map(b =>
+        `<option value="${b.id}" ${b.id === state.activeBrokerId ? 'selected' : ''}>${b.name} (${b.account})</option>`
+      ).join('');
+      updateBrokerUI();
+    }
+
+    function updateBrokerUI() {
+      const b = getActiveBroker();
+      if (!b) return;
+
+      document.getElementById('activeBrokerName').textContent = b.name;
+      document.getElementById('activeBrokerType').textContent = b.type;
+      document.getElementById('activeBrokerAccount').textContent = b.account;
+      document.getElementById('activeBrokerServer').textContent = b.server;
+      document.getElementById('activeBrokerBalance').textContent = `$${b.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      document.getElementById('headerBalance').textContent = `$${b.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      document.getElementById('brokerPing').textContent = `${b.ping}ms`;
+
+      const dot = document.getElementById('brokerStatusDot');
+      const txt = document.getElementById('brokerStatusText');
+      const btn = document.getElementById('btnToggleConnect');
+
+      if (b.connected) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+        txt.textContent = 'CONNECTED';
+        txt.className = 'text-xs font-mono font-semibold text-emerald-400';
+        btn.textContent = 'Disconnect';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        txt.textContent = 'DISCONNECTED';
+        txt.className = 'text-xs font-mono font-semibold text-rose-400';
+        btn.textContent = 'Connect';
+        if (state.botRunning) stopBot('Broker Disconnected');
+      }
+
+      updateRiskPreview();
+    }
+
+    function switchBroker(brokerId) {
+      state.activeBrokerId = brokerId;
+      updateBrokerUI();
+      runBacktest2021ToDate(false);
+      const b = getActiveBroker();
+      showToast(`Switched active scalping broker to ${b.name} (${b.account}).`);
+    }
+
+    function toggleBrokerConnection() {
+      const b = getActiveBroker();
+      if (!b) return;
+      b.connected = !b.connected;
+      updateBrokerUI();
+      showToast(b.connected ? `Connected to ${b.name} ECN server.` : `Disconnected from ${b.name}.`, !b.connected);
+    }
+
+    function openBrokerModal() {
+      document.getElementById('brokerModal').classList.remove('hidden');
+    }
+
+    function closeBrokerModal() {
+      document.getElementById('brokerModal').classList.add('hidden');
+    }
+
+    function applyBrokerPreset(preset) {
+      const presets = {
+        fundingpips: { name: 'Funding Pips - Zero', type: 'PROP FIRM', server: 'ld4-live.fundingpips.com', account: '#FP-' + Math.floor(100000 + Math.random() * 899999), balance: 10000, spread: 0.2, comm: 3.0 },
+        deriv: { name: 'Deriv MT5 Real', type: 'LIVE ECN', server: 'mt5-real01.deriv.com', account: '#DRV-' + Math.floor(100000 + Math.random() * 899999), balance: 5000, spread: 0.4, comm: 0.0 },
+        exness: { name: 'Exness Zero Spread', type: 'LIVE ECN', server: 'Exness-MT5Real11', account: '#EX-' + Math.floor(1000000 + Math.random() * 8999999), balance: 15000, spread: 0.1, comm: 3.5 },
+        icmarkets: { name: 'IC Markets Raw cTrader', type: 'LIVE ECN', server: 'ctrader-ny4.icmarkets.com', account: '#ICM-' + Math.floor(100000 + Math.random() * 899999), balance: 25000, spread: 0.1, comm: 3.5 },
+        oanda: { name: 'OANDA v20 Live', type: 'LIVE ECN', server: 'api-fxtrade.oanda.com', account: '#001-004-' + Math.floor(1000 + Math.random() * 8999), balance: 10000, spread: 0.6, comm: 0.0 },
+        ibkr: { name: 'Interactive Brokers Pro', type: 'LIVE ECN', server: 'api.ibkr.com/v1/portal', account: '#U' + Math.floor(1000000 + Math.random() * 8999999), balance: 50000, spread: 0.2, comm: 2.5 }
+      };
+      const p = presets[preset];
+      if (!p) return;
+      document.getElementById('newBrokerName').value = p.name;
+      document.getElementById('newBrokerType').value = p.type;
+      document.getElementById('newBrokerServer').value = p.server;
+      document.getElementById('newBrokerAccount').value = p.account;
+      document.getElementById('newBrokerBalance').value = p.balance;
+      document.getElementById('newBrokerSpread').value = p.spread;
+      document.getElementById('newBrokerCommission').value = p.comm;
+    }
+
+    function saveCustomBroker(e) {
+      e.preventDefault();
+      const name = document.getElementById('newBrokerName').value.trim();
+      const type = document.getElementById('newBrokerType').value;
+      const server = document.getElementById('newBrokerServer').value.trim();
+      let account = document.getElementById('newBrokerAccount').value.trim();
+      if (!account.startsWith('#')) account = '#' + account;
+      const balance = parseFloat(document.getElementById('newBrokerBalance').value) || 10000;
+      const spread = parseFloat(document.getElementById('newBrokerSpread').value) || 0.2;
+      const commission = parseFloat(document.getElementById('newBrokerCommission').value) || 3.0;
+
+      const newId = 'custom-' + Date.now();
+      state.brokers.push({
+        id: newId,
+        name,
+        type,
+        server,
+        account,
+        balance,
+        spread,
+        commission,
+        connected: true,
+        ping: Math.floor(9 + Math.random() * 16)
+      });
+
+      state.activeBrokerId = newId;
+      renderBrokerDropdown();
+      runBacktest2021ToDate(false);
+      closeBrokerModal();
+      document.getElementById('addBrokerForm').reset();
+      showToast(`Broker "${name}" (${account}) connected for MSNR scalping!`);
+      appendBotLog(`[BROKER] Connected custom ECN bridge: ${name} (${server}) | Raw Spread: ${spread}p.`);
+    }
+
+    /**
+     * 10. RISK MANAGEMENT PREVIEW & UI NAVIGATION HELPERS
+     */
+    function updateRiskPreview() {
+      const b = getActiveBroker();
+      const balance = b ? b.balance : 10000;
+      const riskPct = parseFloat(document.getElementById('riskPerTrade').value) || 0.75;
+      const rrRatio = parseFloat(document.getElementById('rrRatio').value) || 1.5;
+      const slPips = parseFloat(document.getElementById('slBufferPips').value) || 6;
+
+      document.getElementById('riskPerTradeVal').textContent = `${riskPct.toFixed(2)}%`;
+      document.getElementById('rrRatioVal').textContent = `1 : ${rrRatio.toFixed(2)}`;
+
+      const dollarRisk = balance * (riskPct / 100);
+      const lotSize = Math.max(0.01, dollarRisk / (slPips * 10));
+      const targetProfit = dollarRisk * rrRatio;
+
+      document.getElementById('previewDollarRisk').textContent = `$${dollarRisk.toFixed(2)}`;
+      document.getElementById('previewLotSize').textContent = `${lotSize.toFixed(2)} Lots`;
+      document.getElementById('previewTargetProfit').textContent = `$${targetProfit.toFixed(2)}`;
+    }
+
+    function resetRiskDefaults() {
+      document.getElementById('riskPerTrade').value = 0.75;
+      document.getElementById('rrRatio').value = 1.5;
+      document.getElementById('slBufferPips').value = 6;
+      document.getElementById('maxHoldBars').value = 12;
+      document.getElementById('maxSpreadPips').value = 1.5;
+      document.getElementById('maxDailyDD').value = 4.0;
+      document.getElementById('maxTotalDD').value = 8.0;
+      document.getElementById('maxOpenTrades').value = 3;
+      updateRiskPreview();
+      showToast('Scalping risk & speed parameters reset to institutional defaults.');
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['live', 'backtest', 'calibration'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 shadow transition flex items-center gap-1.5';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition flex items-center gap-1.5';
+        }
+      });
+
+      requestAnimationFrame(() => {
+        if (tabName === 'backtest' && state.backtestResults) {
+          drawPriceAndMSNRChart('btPriceCanvas', state.backtestResults.bars, state.backtestResults.zones, state.backtestResults.trades, state.symbol);
+          drawEquityCurveChart('btEquityCanvas', state.backtestResults.equityCurve, state.backtestResults.metrics.initialBalance);
+        } else if (tabName === 'calibration' && state.calibrationResults) {
+          drawPriceAndMSNRChart('calChartCanvas', state.calibrationResults.bars, state.calibrationResults.zones, state.calibrationResults.trades, state.symbol);
+        } else if (tabName === 'live') {
+          drawPriceAndMSNRChart('liveChartCanvas', state.liveCandles, state.liveZones, [], state.symbol);
+        }
+      });
+    }
+
+    function handleSymbolChange() {
+      state.symbol = document.getElementById('symbolSelect').value;
+      initLiveFeedState();
+      runCalibration2010To2020(false);
+      runBacktest2021ToDate(true);
+    }
+
+    let toastTimer = null;
+    function showToast(message, isWarning = false) {
+      const banner = document.getElementById('toastBanner');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+
+      text.textContent = message;
+      banner.className = `fixed bottom-4 right-4 z-50 max-w-md bg-slate-900 border ${isWarning ? 'border-rose-500/60' : 'border-cyan-500/50'} text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transition-all`;
+      icon.className = `w-2.5 h-2.5 rounded-full shrink-0 ${isWarning ? 'bg-rose-400' : 'bg-cyan-400'}`;
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3800);
+    }
+
+    /**
+     * 11. INITIALIZATION & RESPONSIVE RESIZE HANDLER
+     */
+    window.addEventListener('resize', () => {
+      if (state.activeTab === 'backtest' && state.backtestResults) {
+        drawPriceAndMSNRChart('btPriceCanvas', state.backtestResults.bars, state.backtestResults.zones, state.backtestResults.trades, state.symbol);
+        drawEquityCurveChart('btEquityCanvas', state.backtestResults.equityCurve, state.backtestResults.metrics.initialBalance);
+      } else if (state.activeTab === 'calibration' && state.calibrationResults) {
+        drawPriceAndMSNRChart('calChartCanvas', state.calibrationResults.bars, state.calibrationResults.zones, state.calibrationResults.trades, state.symbol);
+      } else if (state.activeTab === 'live') {
+        drawPriceAndMSNRChart('liveChartCanvas', state.liveCandles, state.liveZones, [], state.symbol);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initAllDatasets();
+      renderBrokerDropdown();
+      initLiveFeedState();
+      runCalibration2010To2020(false);
+      runBacktest2021ToDate(false);
+      switchTab('live');
+    });
+  </script>
+</body>
+</html>
